@@ -1,0 +1,5 @@
+blender/build/
+blender/__pycache__/
+frames/
+*.mp4
+audio/*.mp3
