@@ -602,21 +602,26 @@ def section_mat(size):
     shell, core = N.val("shell", 0.0), N.val("core", 0.0)
     h1 = N.math("MULTIPLY", N.remap(d, -.02, .36, 1, 0), shell)
     edge = N.math("MULTIPLY_ADD", core, 1.35, .05)
-    h2 = N.math("MULTIPLY", N.remap(N.math("SUBTRACT", d, edge), -.5, .0, 1, 0), N.math("MULTIPLY", core, .78))
+    h2 = N.math("MULTIPLY", N.remap(N.math("SUBTRACT", d, edge), -.5, .0, 1, 0), N.math("MULTIPLY", core, .58))
     h = N.math("MAXIMUM", h1, h2)
     cell = N.n("TexVoronoi"); N.put(cell.inputs["Vector"], N.pos()); cell.inputs["Scale"].default_value = 26
-    grain = N.remap(cell.outputs[0], .0, .6, .88, 1.06)
+    grain = N.remap(cell.outputs[0], .0, .6, .74, 1.10)
     fib = N.noise(N.pos(), 7, 6, .65)
     raw = N.mix(fib, (.34, .25, .10), (.50, .40, .19))
     done = N.mix(fib, (.50, .20, .03), (.72, .36, .07))
     rim = N.remap(d, .0, .05, 0, 1)
     col = N.mix(rim, (.30, .14, .05), N.mix(h, raw, done))
+    # the ring every cut potato shows, and pale streaks towards the middle
+    ring_ = N.math("MULTIPLY", N.remap(N.math("ABSOLUTE", N.math("SUBTRACT", d, .13)), 0, .028, 1, 0), N.remap(N.noise(N.pos(), 4.5, 3), .3, .6, .25, .85))
+    col = N.mix(N.math("MULTIPLY", ring_, .55), col, (.20, .12, .035))
+    streak = N.remap(N.noise(N.pos(), 3.1, 7, .72), .50, .68, 0, .42)
+    col = N.mix(N.math("MULTIPLY", streak, N.remap(d, .15, .4, 0, 1)), col, (.66, .54, .30))
     mx = N.n("Mix", data_type="RGBA", blend_type="MULTIPLY"); mx.inputs[0].default_value = 1
     N.put(mx.inputs[6], col); N.put(mx.inputs[7], N.comb(grain, grain, grain))
     N.put(p.inputs["Base Color"], mx.outputs[2])
     p.inputs["Roughness"].default_value = .42
     p.inputs["Subsurface Weight"].default_value, p.inputs["Subsurface Scale"].default_value = .15, .08
-    N.put(p.inputs["Normal"], N.bump(N.math("ADD", N.math("MULTIPLY", cell.outputs[0], .5), fib), .35, .02))
+    N.put(p.inputs["Normal"], N.bump(N.math("ADD", N.math("MULTIPLY", cell.outputs[0], .5), fib), .6, .03))
     N.put(p.inputs["Emission Color"], N.mix(h, (.8, .03, .0), (1, .20, .01)))
     N.put(p.inputs["Emission Strength"], N.math("MULTIPLY", N.math("POWER", h, 1.5), .80))
     return N.m
