@@ -82,6 +82,14 @@ def build_oven():
     G.put(mx.inputs[0], G.math("MULTIPLY", fr.outputs[0], .7)); G.t.links.new(tr.outputs[0], mx.inputs[1]); G.t.links.new(gl.outputs[0], mx.inputs[2])
     G.t.links.new(mx.outputs[0], next(n for n in G.t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
     lathe("pane", [(.001, .15), (.4, .145), (.8, .12), (1.01, .09)], G.m, parent=door)
+    # the perforated metal screen every microwave door has: light passes, 12 cm waves do not
+    sp_, pts_ = .088, []
+    for iy in range(-13, 14):
+        for ix in range(-13, 14):
+            hx, hy = (ix + .5 * (iy % 2)) * sp_, iy * sp_ * .866
+            if hx * hx + hy * hy < .93 ** 2:
+                pts_.append(circle(.036, 14, hx, hy))
+    plate("screen", circle(1.02, 128), pts_, .012, .002, metal("dark"), door, (0, 0, .0))
     # the train under the door; module = r / teeth
     M = .0125
     rub = ruby()
@@ -455,8 +463,8 @@ def shot_guide(n, f0):
             for i, b in enumerate(bs):
                 s = (i * GAP + SP * t) % (len(bs) * GAP)
                 q, nrm, near, rest = along(p, s)
-                amp = .085 * ss(0, .3, near) * ss(0, .3, s)
-                q = q + nrm * amp * sin(7.5 * (s - SP * t) + 3 * p[0].x)
+                amp = .11 * ss(0, .3, near) * ss(0, .3, s)
+                q = q + nrm * amp * sin(5.0 * (s - SP * t) + 3 * p[0].x)
                 sz = ss(head, head - .2, s) * ss(0, .1, s) * ss(0, .12, rest)
                 rec.obj(b, loc=(q.x, .30 + .0 * s + .10 * ss(3, 5, s), q.z), scale=sz)
         full = ss(W["doluyor"] - .3, W["yansiyor"], t)
